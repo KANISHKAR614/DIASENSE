@@ -165,8 +165,8 @@ def main():
 
     # 7. Stage 1 vs Stage 2 on identical test records -------------------------
     k1, k2 = selected[1], selected[2]
-    t1 = results[k1]["test_at_cv_threshold"]["threshold"]
-    t2 = results[k2]["test_at_cv_threshold"]["threshold"]
+    t1 = results[k1]["cv"]["f1_threshold_from_oof"]
+    t2 = results[k2]["cv"]["f1_threshold_from_oof"]
     y_np = y_te.to_numpy()
     pred1, pred2 = (test_probs[k1] >= t1).astype(int), (test_probs[k2] >= t2).astype(int)
     rule = ((X_te.HbA1c_level >= 6.5) | (X_te.blood_glucose_level >= 200)).astype(int).to_numpy()
@@ -289,7 +289,7 @@ def main():
         joblib.dump(fitted[key], C.ARTIFACTS / f"stage{stage}_model.joblib", compress=3)
         deploy["stages"][str(stage)] = {
             "key": key, "model": results[key]["model"], "features": C.STAGE_FEATURES[stage],
-            "threshold": results[key]["test_at_cv_threshold"]["threshold"],
+            "threshold": results[key]["cv"]["f1_threshold_from_oof"],  # unrounded, as used for evaluation
             "best_params": results[key]["best_params"],
             "test_metrics": {k: v for k, v in results[key]["test_at_cv_threshold"].items()},
         }

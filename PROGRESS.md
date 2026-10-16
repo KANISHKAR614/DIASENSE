@@ -77,6 +77,7 @@ Selected for deployment (by CV PR-AUC): Stage 1 = Gradient Boosting, Stage 2 = G
 ---
 
 ## 4. Current Blocker / Next Action Item
-- **Done (2026-10-16):** T0.1–T5.2 and T6.1 implemented and executed; 28/28 automated tests passing; UI verified in headless Chromium (desktop + 390 px mobile, no console errors).
+- **Done (2026-10-16):** T0.1–T5.2 and T6.1 implemented and executed; 29/29 automated tests passing; UI verified in headless Chromium (desktop + 390 px mobile, no console errors).
+- **Re-verification (2026-10-16, session 2):** artifacts reproduce the reported held-out metrics from the official CSV (max diff < 1e-4); live API probabilities on 30 real test records equal direct model output exactly; SHAP additivity error ≤ 4.4e-16. Fixed a bug where `deployment.json` stored a 4-decimal-rounded threshold (changed one Stage 2 TP and the McNemar counts by one record); pipeline re-run, regression test added.
 - **Deployment:** Docker + `render.yaml` ready. The only blocker is a hosting-platform login (Render / Hugging Face), which only the account owner can provide.
 - **Team actions:** write the report, literature survey and slides in your own words (rubric 0 % AI content); update the PPT with the real results; prepare individual contribution records. See `docs/rubric_compliance_matrix.md` and `docs/evidence_notes.md`.

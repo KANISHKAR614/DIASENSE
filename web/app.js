@@ -452,7 +452,7 @@ function renderData() {
   </ul>`;
   const fe = m.feature_engineering_experiment;
   $("#feExp").innerHTML = `<p class="muted small">5-fold CV on the training split: raw inputs vs raw + engineered features
-    (WHO BMI class, age×BMI, comorbidity count, adult flag; Stage 2 adds ADA HbA1c/glucose range flags).</p>
+    (WHO BMI class, age×BMI, comorbidity count, adult flag; Stage 2 adds ADA HbA1c/glucose range flags). The Decision Tree here is an <em>untuned, unconstrained</em> tree, which overfits; the tuned trees are in Model performance.</p>
     <div class="table-wrap"><table><thead><tr><th>Stage</th><th>Model</th><th>PR-AUC raw</th><th>PR-AUC engineered</th><th>Δ</th><th>ROC-AUC raw</th><th>ROC-AUC engineered</th></tr></thead>
     <tbody>${Object.entries(fe).map(([k, v]) => { const [s, n] = k.split("|"); return `<tr><td>${s.replace("stage", "")}</td><td>${n}</td>
       <td>${fmt(v.raw.pr_auc_mean, 4)}</td><td>${fmt(v.engineered.pr_auc_mean, 4)}</td><td>${fmt(v.engineered.pr_auc_mean - v.raw.pr_auc_mean, 4)}</td>

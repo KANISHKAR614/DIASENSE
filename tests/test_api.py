@@ -96,3 +96,12 @@ def test_metrics_endpoint():
     m = client.get("/api/metrics").json()
     assert len(m["models"]) == 10
     assert m["stage_comparison"]["same_records"] is True
+
+
+def test_deployed_threshold_matches_evaluation():
+    """The API's decision threshold must be the exact one used to compute the reported metrics."""
+    import json
+    rep = json.loads((C.REPORTS / "metrics.json").read_text())
+    dep = json.loads((C.ARTIFACTS / "deployment.json").read_text())
+    for s, info in dep["stages"].items():
+        assert info["threshold"] == rep["models"][info["key"]]["cv"]["f1_threshold_from_oof"]

@@ -46,7 +46,7 @@ Thresholds were chosen to maximise F1 on **out-of-fold training predictions** an
 | 1 | Gradient Boosting (HistGB) | 0.8280 | 0.3197 | 0.3795 | 0.5619 | 0.8646 | 0.0689 |
 | 2 | Gradient Boosting (HistGB) | 0.9775 | 0.8831 | 0.8122 | 0.7040 | 0.9971 | 0.0234 |
 
-- Stage 2 minus Stage 1, paired bootstrap 95% CI: ΔROC-AUC [0.141, 0.158], ΔPR-AUC [0.542, 0.583]. McNemar χ² = 2153.8, p < 1e-15.
+- Stage 2 minus Stage 1, paired bootstrap 95% CI: ΔROC-AUC [0.141, 0.158], ΔPR-AUC [0.542, 0.583]. McNemar χ² = 2156.1, p < 1e-15.
 - In Stage 1, all five model families land within 0.01 ROC-AUC of each other (0.821–0.828). Without lab values, the limit is the available information, not the choice of algorithm.
 
 ### Important data caveat (label-rule leakage)

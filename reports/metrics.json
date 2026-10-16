@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-16 14:31:06",
+  "generated_at": "2026-10-16 14:56:20",
   "environment": {
     "python": "3.14.4",
     "sklearn": "1.9.1",
@@ -588,7 +588,7 @@
           ]
         }
       },
-      "train_seconds": 2.5
+      "train_seconds": 3.5
     },
     "stage1|Decision Tree": {
       "stage": 1,
@@ -920,7 +920,7 @@
           ]
         }
       },
-      "train_seconds": 2.0
+      "train_seconds": 2.7
     },
     "stage1|Random Forest": {
       "stage": 1,
@@ -1252,7 +1252,7 @@
           ]
         }
       },
-      "train_seconds": 26.8
+      "train_seconds": 37.3
     },
     "stage1|Gradient Boosting": {
       "stage": 1,
@@ -1584,7 +1584,7 @@
           ]
         }
       },
-      "train_seconds": 6.2
+      "train_seconds": 8.2
     },
     "stage1|Neural Network (MLP)": {
       "stage": 1,
@@ -1919,7 +1919,7 @@
           ]
         }
       },
-      "train_seconds": 19.1
+      "train_seconds": 23.5
     },
     "stage2|Logistic Regression": {
       "stage": 2,
@@ -2250,7 +2250,7 @@
           ]
         }
       },
-      "train_seconds": 3.6
+      "train_seconds": 2.9
     },
     "stage2|Decision Tree": {
       "stage": 2,
@@ -2574,7 +2574,7 @@
           ]
         }
       },
-      "train_seconds": 2.9
+      "train_seconds": 3.3
     },
     "stage2|Random Forest": {
       "stage": 2,
@@ -2906,7 +2906,7 @@
           ]
         }
       },
-      "train_seconds": 31.5
+      "train_seconds": 45.5
     },
     "stage2|Gradient Boosting": {
       "stage": 2,
@@ -3238,7 +3238,7 @@
           ]
         }
       },
-      "train_seconds": 10.0
+      "train_seconds": 12.8
     },
     "stage2|Neural Network (MLP)": {
       "stage": 2,
@@ -3573,7 +3573,7 @@
           ]
         }
       },
-      "train_seconds": 37.4
+      "train_seconds": 52.7
     }
   },
   "selected": {
@@ -3656,9 +3656,9 @@
     "stage1": "stage1|Gradient Boosting",
     "stage2": "stage2|Gradient Boosting",
     "mcnemar": {
-      "a_correct_b_wrong": 243,
+      "a_correct_b_wrong": 242,
       "a_wrong_b_correct": 2807,
-      "chi2": 2153.7603278688525,
+      "chi2": 2156.1482453263366,
       "p_value": 0.0
     },
     "paired_bootstrap": {
@@ -3678,8 +3678,8 @@
         483
       ],
       [
-        2567,
-        760
+        2566,
+        761
       ]
     ],
     "clinical_rule_baseline_HbA1c_ge_6.5_or_glucose_ge_200": {
@@ -3766,5 +3766,5 @@
     "records": 3,
     "max_abs_difference": 6.245004513516506e-17
   },
-  "runtime_seconds": 298.1
+  "runtime_seconds": 386.8
 }

@@ -11,7 +11,7 @@
         "heart_disease",
         "smoking_history"
       ],
-      "threshold": 0.1839,
+      "threshold": 0.18386326559762606,
       "best_params": {
         "learning_rate": 0.05,
         "max_leaf_nodes": 15
@@ -48,7 +48,7 @@
         "HbA1c_level",
         "blood_glucose_level"
       ],
-      "threshold": 0.4216,
+      "threshold": 0.42156249008557123,
       "best_params": {
         "learning_rate": 0.05,
         "max_leaf_nodes": 15
@@ -74,7 +74,7 @@
     }
   },
   "dataset_sha256": "f233fc470e904201f35310d061cb46ca0a6bc7ca5c3e428b769fb4f87f69929b",
-  "generated_at": "2026-10-16 14:31:06",
+  "generated_at": "2026-10-16 14:56:20",
   "environment": {
     "python": "3.14.4",
     "sklearn": "1.9.1",
