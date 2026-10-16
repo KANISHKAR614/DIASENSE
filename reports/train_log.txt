@@ -1,0 +1,18 @@
+[    0.2s] data: 100000 raw, 96146 after dedupe, train=76916 test=19230
+[    1.4s] EDA figures written
+[    9.1s] feature-engineering experiment done
+[   11.5s] stage1|Logistic Regression: CV PR-AUC=0.3197 | test ROC=0.8261 PR=0.3131 F1=0.3762 (2.5s)
+[   13.5s] stage1|Decision Tree: CV PR-AUC=0.3061 | test ROC=0.8212 PR=0.3016 F1=0.3726 (2.0s)
+[   40.3s] stage1|Random Forest: CV PR-AUC=0.3236 | test ROC=0.8282 PR=0.3200 F1=0.3748 (26.8s)
+[   46.5s] stage1|Gradient Boosting: CV PR-AUC=0.3243 | test ROC=0.8280 PR=0.3197 F1=0.3795 (6.2s)
+[   65.6s] stage1|Neural Network (MLP): CV PR-AUC=0.3229 | test ROC=0.8270 PR=0.3165 F1=0.3764 (19.1s)
+[   69.1s] stage2|Logistic Regression: CV PR-AUC=0.8322 | test ROC=0.9633 PR=0.8297 F1=0.7475 (3.6s)
+[   72.0s] stage2|Decision Tree: CV PR-AUC=0.8741 | test ROC=0.9725 PR=0.8682 F1=0.8135 (2.9s)
+[  103.5s] stage2|Random Forest: CV PR-AUC=0.8793 | test ROC=0.9721 PR=0.8731 F1=0.8086 (31.5s)
+[  113.5s] stage2|Gradient Boosting: CV PR-AUC=0.8884 | test ROC=0.9775 PR=0.8831 F1=0.8122 (10.0s)
+[  150.9s] stage2|Neural Network (MLP): CV PR-AUC=0.8760 | test ROC=0.9727 PR=0.8687 F1=0.7997 (37.4s)
+[  150.9s] selected: {1: 'stage1|Gradient Boosting', 2: 'stage2|Gradient Boosting'}
+[  160.6s] calibration analysis done
+[  178.9s] stage comparison done
+[  296.9s] shap cross-check max diff = 6.25e-17
+[  298.1s] done

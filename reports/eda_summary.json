@@ -1,0 +1,86 @@
+{
+  "positive_rate_by_group": {
+    "gender": {
+      "Female": {
+        "mean": 0.0785,
+        "count": 44817
+      },
+      "Male": {
+        "mean": 0.1019,
+        "count": 32085
+      },
+      "Other": {
+        "mean": 0.0,
+        "count": 14
+      }
+    },
+    "smoking_history": {
+      "No Info": {
+        "mean": 0.0438,
+        "count": 26307
+      },
+      "current": {
+        "mean": 0.1,
+        "count": 7349
+      },
+      "ever": {
+        "mean": 0.1168,
+        "count": 3167
+      },
+      "former": {
+        "mean": 0.1713,
+        "count": 7476
+      },
+      "never": {
+        "mean": 0.098,
+        "count": 27509
+      },
+      "not current": {
+        "mean": 0.1083,
+        "count": 5108
+      }
+    },
+    "hypertension": {
+      "0": {
+        "mean": 0.0718,
+        "count": 70916
+      },
+      "1": {
+        "mean": 0.2823,
+        "count": 6000
+      }
+    },
+    "heart_disease": {
+      "0": {
+        "mean": 0.078,
+        "count": 73772
+      },
+      "1": {
+        "mean": 0.3279,
+        "count": 3144
+      }
+    },
+    "bmi_band": {
+      "(0.0, 18.5]": 0.0076,
+      "(18.5, 25.0]": 0.0388,
+      "(25.0, 30.0]": 0.0797,
+      "(30.0, 35.0]": 0.1451,
+      "(35.0, 100.0]": 0.2206
+    },
+    "age_band": {
+      "(0, 18]": 0.005,
+      "(18, 30]": 0.0135,
+      "(30, 45]": 0.047,
+      "(45, 60]": 0.1173,
+      "(60, 81]": 0.2101
+    }
+  },
+  "correlation_with_target": {
+    "age": 0.2666,
+    "hypertension": 0.1991,
+    "heart_disease": 0.1745,
+    "bmi": 0.2135,
+    "HbA1c_level": 0.4053,
+    "blood_glucose_level": 0.423
+  }
+}

@@ -1,0 +1,7 @@
+# Training, EDA, explainability cross-check and tests
+-r requirements.txt
+matplotlib==3.11.2
+shap==0.54.1
+pytest==9.1.1
+httpx==0.28.1
+kaggle==2.2.4

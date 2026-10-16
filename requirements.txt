@@ -1,0 +1,9 @@
+# Runtime (API serving). Versions pinned to the ones used to train artifacts/ (joblib pickles are version-sensitive).
+fastapi==0.143.2
+uvicorn[standard]==0.54.0
+pydantic==2.14.1
+scikit-learn==1.9.1
+scipy==1.18.1
+numpy==2.5.4
+pandas==3.0.6
+joblib==1.6.0

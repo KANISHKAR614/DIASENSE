@@ -1,0 +1,84 @@
+{
+  "stages": {
+    "1": {
+      "key": "stage1|Gradient Boosting",
+      "model": "Gradient Boosting",
+      "features": [
+        "age",
+        "gender",
+        "bmi",
+        "hypertension",
+        "heart_disease",
+        "smoking_history"
+      ],
+      "threshold": 0.1839,
+      "best_params": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15
+      },
+      "test_metrics": {
+        "threshold": 0.1839,
+        "accuracy": 0.8379,
+        "precision": 0.2864,
+        "recall": 0.5619,
+        "specificity": 0.8646,
+        "f1": 0.3795,
+        "roc_auc": 0.828,
+        "pr_auc": 0.3197,
+        "brier": 0.0689,
+        "ece": 0.0027,
+        "confusion_matrix": {
+          "tn": 15160,
+          "fp": 2374,
+          "fn": 743,
+          "tp": 953
+        }
+      }
+    },
+    "2": {
+      "key": "stage2|Gradient Boosting",
+      "model": "Gradient Boosting",
+      "features": [
+        "age",
+        "gender",
+        "bmi",
+        "hypertension",
+        "heart_disease",
+        "smoking_history",
+        "HbA1c_level",
+        "blood_glucose_level"
+      ],
+      "threshold": 0.4216,
+      "best_params": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15
+      },
+      "test_metrics": {
+        "threshold": 0.4216,
+        "accuracy": 0.9713,
+        "precision": 0.9598,
+        "recall": 0.704,
+        "specificity": 0.9971,
+        "f1": 0.8122,
+        "roc_auc": 0.9775,
+        "pr_auc": 0.8831,
+        "brier": 0.0234,
+        "ece": 0.0024,
+        "confusion_matrix": {
+          "tn": 17484,
+          "fp": 50,
+          "fn": 502,
+          "tp": 1194
+        }
+      }
+    }
+  },
+  "dataset_sha256": "f233fc470e904201f35310d061cb46ca0a6bc7ca5c3e428b769fb4f87f69929b",
+  "generated_at": "2026-10-16 14:31:06",
+  "environment": {
+    "python": "3.14.4",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4"
+  }
+}

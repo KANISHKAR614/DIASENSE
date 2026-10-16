@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Kaggle data is not redistributed in this repo; download it (see README).
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+.env
+kaggle.json
+*.log
+.DS_Store

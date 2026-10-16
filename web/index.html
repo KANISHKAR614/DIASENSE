@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DiaSense Risk Dashboard</title>
+  <meta name="description" content="Two-stage explainable diabetes risk estimation (educational use only).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c5 7 9 11.5 9 16.5A9 9 0 0 1 7 19.5C7 14.5 11 10 16 3z" fill="currentColor"/></svg>
+    <div><strong>DiaSense</strong><span>Two-stage explainable diabetes risk</span></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="assess" aria-selected="true">Assess</button>
+    <button role="tab" data-tab="whatif" aria-selected="false">What-if</button>
+    <button role="tab" data-tab="models" aria-selected="false">Model performance</button>
+    <button role="tab" data-tab="data" aria-selected="false">Data &amp; method</button>
+  </nav>
+  <div class="top-actions">
+    <span id="health" class="pill">Checking API…</span>
+    <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+  </div>
+</header>
+
+<div class="disclaimer" role="note">
+  <strong>Educational estimate only.</strong> Predictions come from models trained on the public Kaggle
+  <em>iammustafatz/diabetes-prediction-dataset</em>. This is not a medical diagnosis — consult a qualified clinician.
+</div>
+
+<main>
+  <!-- ============ ASSESS ============ -->
+  <section id="tab-assess" class="tab-panel active">
+    <div class="grid two">
+      <form id="assessForm" class="card" novalidate>
+        <h2>Patient inputs</h2>
+        <fieldset>
+          <legend><span class="badge s1">Stage 1</span> Non-invasive screening</legend>
+          <div class="fields">
+            <label>Age (years)<input name="age" type="number" step="any" min="0.08" max="80" value="52" required></label>
+            <label>Gender
+              <select name="gender"><option>Female</option><option>Male</option><option>Other</option></select>
+            </label>
+            <label>BMI (kg/m²)<input name="bmi" type="number" step="any" min="10" max="96" value="31.5" required></label>
+            <label>Smoking history
+              <select name="smoking_history">
+                <option value="never">Never</option><option value="former">Former</option>
+                <option value="current">Current</option><option value="not current">Not current</option>
+                <option value="ever">Ever</option><option value="No Info">No information</option>
+              </select>
+            </label>
+            <label class="check"><input name="hypertension" type="checkbox"> Hypertension</label>
+            <label class="check"><input name="heart_disease" type="checkbox"> Heart disease</label>
+          </div>
+          <details class="bmi-calc">
+            <summary>Calculate BMI from height &amp; weight</summary>
+            <div class="fields">
+              <label>Height (cm)<input id="hCm" type="number" min="50" max="250"></label>
+              <label>Weight (kg)<input id="wKg" type="number" min="10" max="300"></label>
+            </div>
+            <button type="button" id="bmiBtn" class="btn ghost small">Use calculated BMI</button>
+          </details>
+        </fieldset>
+        <fieldset>
+          <legend><span class="badge s2">Stage 2</span> Clinical refinement
+            <label class="switch"><input type="checkbox" id="useLabs" checked> include lab values</label>
+          </legend>
+          <div class="fields" id="labFields">
+            <label>HbA1c (%)<input name="HbA1c_level" type="number" step="any" min="3.5" max="9" value="6.1"></label>
+            <label>Blood glucose (mg/dL)<input name="blood_glucose_level" type="number" step="1" min="80" max="300" value="145"></label>
+          </div>
+        </fieldset>
+        <div id="formError" class="error" role="alert" hidden></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="assessBtn">Assess risk</button>
+          <button type="button" class="btn ghost" id="exampleBtn">Load another example</button>
+        </div>
+      </form>
+
+      <div class="stack">
+        <div class="card results" id="resultsCard">
+          <h2>Risk estimate</h2>
+          <div class="empty" id="resultsEmpty">Enter inputs and press <b>Assess risk</b>. Stage 1 uses only non-invasive inputs; Stage 2 adds HbA1c and glucose.</div>
+          <div class="gauges" id="gauges" hidden>
+            <div class="gauge-card" id="g1"></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="gauge-card" id="g2"></div>
+          </div>
+          <p class="delta" id="deltaText"></p>
+        </div>
+        <div class="card" id="explainCard" hidden>
+          <div class="card-head">
+            <h2>Why this estimate?</h2>
+            <div class="seg" id="explainStage" role="group" aria-label="Explanation stage">
+              <button data-stage="1" class="on">Stage 1</button><button data-stage="2">Stage 2</button>
+            </div>
+          </div>
+          <p class="muted small">Exact Shapley values (SHAP) over your inputs. Bars show how much each input moved the
+            probability from the reference average (<span id="baseVal"></span>) to this estimate.</p>
+          <div id="shapBars" class="shap"></div>
+          <div class="legend-row"><span class="sw up"></span>raises risk <span class="sw down"></span>lowers risk</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT-IF ============ -->
+  <section id="tab-whatif" class="tab-panel" hidden>
+    <div class="grid two">
+      <div class="card">
+        <div class="card-head">
+          <h2>What-if simulator</h2>
+          <div class="seg" id="wiStage" role="group" aria-label="What-if stage">
+            <button data-stage="1">Stage 1</button><button data-stage="2" class="on">Stage 2</button>
+          </div>
+        </div>
+        <p class="muted small">Starts from the inputs on the <b>Assess</b> tab. Change a value and the model is re-run on the server.
+          Model scenarios, not medical guarantees: changing one input holds the others fixed.</p>
+        <div class="sliders">
+          <label>BMI <output id="o_bmi"></output><input type="range" id="wi_bmi" min="15" max="50" step="0.5"></label>
+          <label>Age <output id="o_age"></output><input type="range" id="wi_age" min="1" max="80" step="1"></label>
+          <label class="lab">HbA1c (%) <output id="o_hba"></output><input type="range" id="wi_hba" min="3.5" max="9" step="0.1"></label>
+          <label class="lab">Glucose (mg/dL) <output id="o_glu"></output><input type="range" id="wi_glu" min="80" max="300" step="5"></label>
+          <label>Smoking
+            <select id="wi_smoke">
+              <option value="never">Never</option><option value="former">Former</option><option value="current">Current</option>
+              <option value="not current">Not current</option><option value="ever">Ever</option><option value="No Info">No information</option>
+            </select></label>
+          <label class="check"><input type="checkbox" id="wi_htn"> Hypertension</label>
+        </div>
+        <button class="btn ghost small" id="wiReset">Reset to assessed inputs</button>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>Scenario result</h2>
+          <div class="compare" id="wiCompare"><div class="empty">Run an assessment first.</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Sensitivity curve</h2>
+            <select id="sweepFeature" aria-label="Feature to sweep">
+              <option value="bmi">BMI</option><option value="age">Age</option>
+              <option value="HbA1c_level">HbA1c</option><option value="blood_glucose_level">Glucose</option>
+            </select>
+          </div>
+          <p class="muted small">Predicted probability as one input varies across its range, others held at the scenario values.</p>
+          <div class="chart-box"><canvas id="sweepChart" aria-label="Sensitivity curve"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODELS ============ -->
+  <section id="tab-models" class="tab-panel" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Held-out test metrics</h2>
+        <div class="seg" id="thrMode" role="group" aria-label="Decision threshold">
+          <button data-mode="test_at_cv_threshold" class="on">CV-tuned threshold</button><button data-mode="test_at_0.5">Threshold 0.5</button>
+        </div>
+      </div>
+      <p class="muted small" id="tableNote"></p>
+      <div class="table-wrap"><table id="metricsTable"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Curves on the held-out test set</h2>
+        <div class="seg" id="curveStage" role="group" aria-label="Stage">
+          <button data-stage="1" class="on">Stage 1</button><button data-stage="2">Stage 2</button>
+        </div>
+      </div>
+      <div class="grid three">
+        <figure><figcaption>ROC</figcaption><div class="chart-box"><canvas id="rocChart"></canvas></div></figure>
+        <figure><figcaption>Precision–Recall</figcaption><div class="chart-box"><canvas id="prChart"></canvas></div></figure>
+        <figure><figcaption>Calibration (reliability)</figcaption><div class="chart-box"><canvas id="calChart"></canvas></div></figure>
+      </div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h2>Stage 1 vs Stage 2 — same test records</h2>
+        <div id="stageCompare"></div>
+      </div>
+      <div class="card">
+        <h2>Global feature importance</h2>
+        <div class="seg" id="impStage" role="group" aria-label="Stage">
+          <button data-stage="1" class="on">Stage 1</button><button data-stage="2">Stage 2</button>
+        </div>
+        <p class="muted small">Mean |SHAP| on 200 held-out records (selected model).</p>
+        <div id="globalImp" class="shap"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Confusion matrices (CV-tuned threshold)</h2>
+      <div class="cms" id="cms"></div>
+    </div>
+  </section>
+
+  <!-- ============ DATA ============ -->
+  <section id="tab-data" class="tab-panel" hidden>
+    <div class="grid two">
+      <div class="card"><h2>Dataset audit</h2><div id="audit"></div></div>
+      <div class="card"><h2>Leakage &amp; integrity safeguards</h2><div id="leakage"></div></div>
+    </div>
+    <div class="card"><h2>Feature-engineering experiment</h2><div id="feExp"></div></div>
+    <div class="card">
+      <h2>EDA figures (training split)</h2>
+      <div class="figs" id="figs"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  DiaSense v<span id="ver"></span> · FastAPI + scikit-learn · <a href="/docs">API docs</a> · Educational use only
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
