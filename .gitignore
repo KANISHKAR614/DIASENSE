@@ -10,3 +10,5 @@ data/processed/
 kaggle.json
 *.log
 .DS_Store
+
+reference_docs/

@@ -11,36 +11,138 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
+
+<!-- ======================= WELCOME ======================= -->
+<div id="view-welcome" class="view">
+  <header class="plainbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c5 7 9 11.5 9 16.5A9 9 0 0 1 7 19.5C7 14.5 11 10 16 3z" fill="currentColor"/></svg>
+      <div><strong>DiaSense</strong><span>Two-stage explainable diabetes risk</span></div>
+    </div>
+    <button class="icon-btn theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+  </header>
+  <main class="landing">
+    <section class="hero" aria-labelledby="welcomeTitle">
+      <p class="eyebrow">Educational research prototype</p>
+      <h1 id="welcomeTitle">DiaSense</h1>
+      <p class="hero-sub">Personalized Multi-Level Diabetes Risk Assessment and Explainable Prediction Framework</p>
+      <p class="lead">A personalized, two-stage, explainable diabetes-risk assessment built with machine learning. DiaSense estimates how
+        likely a person with a given set of characteristics is to be labelled diabetic in a public research dataset — and shows, in plain
+        language, which characteristics pushed that estimate up or down.</p>
+      <button class="btn primary big" id="enterBtn">Enter DiaSense <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="how" aria-labelledby="howTitle">
+      <h2 id="howTitle">How it works</h2>
+      <ol class="flow">
+        <li><span class="flow-num">1</span><div><b>Patient information</b><p>Six everyday inputs: age, gender, BMI, hypertension, heart disease and smoking history. No blood test needed.</p></div></li>
+        <li><span class="flow-num">2</span><div><b>Stage 1 estimate</b> <span class="tag primary">primary</span><p>A model trained on those six inputs gives a risk probability and explains it.</p></div></li>
+        <li><span class="flow-num">3</span><div><b>Lab-value model</b> <span class="tag">exploratory</span><p>Optionally add HbA1c and blood glucose. In this dataset those values largely define the label itself, so this step is shown for learning, not as a better prediction.</p></div></li>
+        <li><span class="flow-num">4</span><div><b>Explore</b><p>Try what-if scenarios, then see how the models were evaluated and how the data was prepared.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="features" aria-labelledby="featTitle">
+      <h2 id="featTitle">Key features</h2>
+      <div class="feature-grid">
+        <div class="feature"><span class="feature-icon" aria-hidden="true">◔</span><b>Risk estimation</b><p>A probability, not just a yes/no label, from a model evaluated on 19,000+ records it never saw during training.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">≡</span><b>SHAP explanations</b><p>Exact Shapley values show how much each input moved the estimate, in percentage points.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">⇄</span><b>What-if simulation</b><p>Change BMI, age, smoking or blood pressure and see how the model’s output responds.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">✓</span><b>Model comparison</b><p>Five model families compared on the same held-out records, with an honest check of where the lab-value model’s scores come from.</p></div>
+      </div>
+    </section>
+
+    <aside class="disclaimer strong" role="note">
+      <strong>Educational and research use only.</strong> DiaSense is trained on the public Kaggle
+      <em>iammustafatz/diabetes-prediction-dataset</em>. Its outputs are model estimates, <b>not medical diagnoses</b>, and they have
+      <b>no independent clinical validation</b>. In this dataset many HbA1c and glucose values occur with only one label, so the lab-value
+      model’s high scores reflect <b>target leakage</b>, not clinical accuracy. Do not use DiaSense to make health decisions — consult a qualified clinician.
+    </aside>
+  </main>
+</div>
+
+<!-- ======================= LOGIN ======================= -->
+<div id="view-login" class="view" hidden>
+  <header class="plainbar">
+    <button class="link-btn" id="loginBack"><span aria-hidden="true">←</span> Back to welcome</button>
+    <button class="icon-btn theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+  </header>
+  <main class="auth">
+    <div class="card auth-card">
+      <div class="auth-brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c5 7 9 11.5 9 16.5A9 9 0 0 1 7 19.5C7 14.5 11 10 16 3z" fill="currentColor"/></svg>
+        <strong>DiaSense</strong>
+      </div>
+      <h1 id="loginTitle">Sign in</h1>
+      <form id="loginForm" novalidate aria-labelledby="loginTitle">
+        <label for="name">Name
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="60" aria-describedby="nameErr" required>
+        </label>
+        <p class="field-error" id="nameErr" hidden></p>
+        <label for="email">Email
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="emailErr" required>
+        </label>
+        <p class="field-error" id="emailErr" hidden></p>
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="passwordErr" required>
+          <button type="button" class="pw-toggle" id="pwToggle" aria-controls="password" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+        <p class="field-error" id="passwordErr" hidden></p>
+        <div class="auth-msg" id="loginMsg" role="status" hidden></div>
+        <button type="submit" class="btn primary block" id="signInBtn">Sign in</button>
+      </form>
+      <div class="divider"><span>or</span></div>
+      <button class="btn ghost block" id="guestBtn">Continue as guest (demo mode)</button>
+      <p class="muted small center">Educational and research use only — not a medical diagnosis.</p>
+    </div>
+  </main>
+</div>
+
+<!-- ======================= APPLICATION ======================= -->
+<div id="view-app" class="view" hidden>
 <header class="topbar">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c5 7 9 11.5 9 16.5A9 9 0 0 1 7 19.5C7 14.5 11 10 16 3z" fill="currentColor"/></svg>
     <div><strong>DiaSense</strong><span>Two-stage explainable diabetes risk</span></div>
   </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="assess" aria-selected="true">Assess</button>
-    <button role="tab" data-tab="whatif" aria-selected="false">What-if</button>
-    <button role="tab" data-tab="models" aria-selected="false">Model performance</button>
-    <button role="tab" data-tab="data" aria-selected="false">Data &amp; method</button>
-  </nav>
   <div class="top-actions">
     <span id="health" class="pill">Checking API…</span>
-    <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+    <span class="pill" id="userPill" title="No account: demonstration session, not authenticated">Guest · demo</span>
+    <button class="btn ghost small" id="aboutBtn" aria-haspopup="dialog" aria-controls="aboutDialog">About &amp; Disclaimer</button>
+    <button class="btn ghost small" id="exitBtn">Exit</button>
+    <button class="icon-btn theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
   </div>
+  <nav class="stepper" aria-label="DiaSense steps">
+    <ol>
+      <li><button data-step="patient"><span class="num">1</span><span class="lbl">Patient information</span></button></li>
+      <li><button data-step="stage1"><span class="num">2</span><span class="lbl">Stage 1 estimate</span></button></li>
+      <li><button data-step="stage2"><span class="num">3</span><span class="lbl">Lab-value model</span></button></li>
+      <li><button data-step="whatif"><span class="num">4</span><span class="lbl">What-if</span></button></li>
+      <li><button data-step="performance"><span class="num">5</span><span class="lbl">Model performance</span></button></li>
+      <li><button data-step="data"><span class="num">6</span><span class="lbl">Data &amp; method</span></button></li>
+    </ol>
+  </nav>
 </header>
 
-<div class="disclaimer" role="note">
-  <strong>Educational estimate only.</strong> Predictions come from models trained on the public Kaggle
-  <em>iammustafatz/diabetes-prediction-dataset</em>. This is not a medical diagnosis — consult a qualified clinician.
-</div>
+<dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">About &amp; Disclaimer</h2>
+  <div class="disclaimer" role="note">
+    <strong>Educational estimate only.</strong> Predictions come from models trained on the public Kaggle
+    <em>iammustafatz/diabetes-prediction-dataset</em>. They are not medical diagnoses and have no independent clinical validation — consult a qualified clinician.
+  </div>
+  <form method="dialog" class="about-actions"><button class="btn primary small" id="aboutClose">Close</button></form>
+</dialog>
 
 <main>
-  <!-- ============ ASSESS ============ -->
-  <section id="tab-assess" class="tab-panel active">
+  <!-- ============ 1. PATIENT INFORMATION ============ -->
+  <section id="step-patient" class="step-panel" aria-labelledby="h-patient">
     <div class="grid two">
-      <form id="assessForm" class="card" novalidate>
-        <h2>Patient inputs</h2>
+      <form id="patientForm" class="card" novalidate>
+        <h2 id="h-patient">Patient information</h2>
+        <p class="muted small">Six everyday characteristics — the inputs of the primary Stage 1 model. No laboratory values are needed.</p>
         <fieldset>
-          <legend><span class="badge s1">Stage 1</span> Non-invasive screening</legend>
+          <legend><span class="badge s1">Stage 1</span> Non-invasive inputs</legend>
           <div class="fields">
             <label>Age (years)<input name="age" type="number" step="any" min="0.08" max="80" value="52" required></label>
             <label>Gender
@@ -66,61 +168,124 @@
             <button type="button" id="bmiBtn" class="btn ghost small">Use calculated BMI</button>
           </details>
         </fieldset>
-        <fieldset>
-          <legend><span class="badge s2">Stage 2</span> Clinical refinement
-            <label class="switch"><input type="checkbox" id="useLabs" checked> include lab values</label>
-          </legend>
-          <div class="fields" id="labFields">
-            <label>HbA1c (%)<input name="HbA1c_level" type="number" step="any" min="3.5" max="9" value="6.1"></label>
-            <label>Blood glucose (mg/dL)<input name="blood_glucose_level" type="number" step="1" min="80" max="300" value="145"></label>
-          </div>
-        </fieldset>
         <div id="formError" class="error" role="alert" hidden></div>
         <div class="actions">
-          <button type="submit" class="btn primary" id="assessBtn">Assess risk</button>
+          <button type="submit" class="btn primary" id="assessBtn">See Stage 1 estimate <span aria-hidden="true">→</span></button>
           <button type="button" class="btn ghost" id="exampleBtn">Load another example</button>
         </div>
       </form>
-
-      <div class="stack">
-        <div class="card results" id="resultsCard">
-          <h2>Risk estimate</h2>
-          <div class="empty" id="resultsEmpty">Enter inputs and press <b>Assess risk</b>. Stage 1 uses only non-invasive inputs; Stage 2 adds HbA1c and glucose.</div>
-          <div class="gauges" id="gauges" hidden>
-            <div class="gauge-card" id="g1"></div>
-            <div class="arrow" aria-hidden="true">→</div>
-            <div class="gauge-card" id="g2"></div>
-          </div>
-          <p class="delta" id="deltaText"></p>
-        </div>
-        <div class="card" id="explainCard" hidden>
-          <div class="card-head">
-            <h2>Why this estimate?</h2>
-            <div class="seg" id="explainStage" role="group" aria-label="Explanation stage">
-              <button data-stage="1" class="on">Stage 1</button><button data-stage="2">Stage 2</button>
-            </div>
-          </div>
-          <p class="muted small">Exact Shapley values (SHAP) over your inputs. Bars show how much each input moved the
-            probability from the reference average (<span id="baseVal"></span>) to this estimate.</p>
-          <div id="shapBars" class="shap"></div>
-          <div class="legend-row"><span class="sw up"></span>raises risk <span class="sw down"></span>lowers risk</div>
-        </div>
+      <div class="card">
+        <h2>What these inputs mean</h2>
+        <dl class="kv help">
+          <dt>Age</dt><dd>In years. The dataset caps age at 80; values under 2 are fractional (months).</dd>
+          <dt>BMI</dt><dd>Body-mass index: weight (kg) ÷ height (m)². Use the calculator if you only know height and weight.</dd>
+          <dt>Hypertension / heart disease</dt><dd>Whether the person has been diagnosed with either condition.</dd>
+          <dt>Smoking history</dt><dd>As recorded in the dataset. “No information” is kept as its own category because it is common (about 36% of records).</dd>
+        </dl>
+        <p class="muted small">Your inputs stay in this browser tab and are only sent to the DiaSense model server to compute the estimate.</p>
       </div>
     </div>
   </section>
 
-  <!-- ============ WHAT-IF ============ -->
-  <section id="tab-whatif" class="tab-panel" hidden>
-    <div class="grid two">
+  <!-- ============ 2. STAGE 1 ESTIMATE ============ -->
+  <section id="step-stage1" class="step-panel" aria-labelledby="h-stage1" hidden>
+    <div class="card needs-result" hidden><div class="empty">Enter the patient information first.
+      <button class="btn primary small" data-go="patient">Go to patient information</button></div></div>
+    <div class="grid two has-result">
+      <div class="card">
+        <h2 id="h-stage1">Stage 1 estimate <span class="tag primary">primary result</span></h2>
+        <div class="gauge-solo" id="s1Gauge"></div>
+        <div class="interp" id="s1Interp"></div>
+      </div>
+      <div class="card">
+        <h2>Why this estimate?</h2>
+        <p class="muted small">Exact Shapley values (SHAP). Each bar shows how much one input moved the estimate away from the
+          reference average (<span id="baseVal1"></span>), in percentage points (pp).</p>
+        <div id="shapBars1" class="shap"></div>
+        <div class="legend-row"><span class="sw up"></span>raises risk <span class="sw down"></span>lowers risk</div>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button class="btn ghost" data-go="patient"><span aria-hidden="true">←</span> Edit patient information</button>
+      <div class="step-nav-right">
+        <button class="btn ghost" data-go="whatif">Skip to What-if</button>
+        <button class="btn primary" data-go="stage2">Optional: lab-value model <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. LAB-VALUE MODEL (EXPLORATORY) ============ -->
+  <section id="step-stage2" class="step-panel" aria-labelledby="h-stage2" hidden>
+    <div class="card caution" aria-labelledby="h-leak">
+      <h2 id="h-leak">Read this first: why the lab-value model is exploratory</h2>
+      <ul class="tight" id="leakPlain">
+        <li>In this dataset, some HbA1c and glucose values appear <b>only</b> on diabetic records and others <b>only</b> on non-diabetic records.
+          Those values effectively <b>decide the dataset’s label by themselves</b> (target leakage).</li>
+        <li>So this model’s high scores mostly reflect how the dataset was built. On records whose lab values occur with both labels it is
+          <b>no better than Stage 1</b>.</li>
+        <li>Its output is <b>not a clinical refinement</b> of Stage 1 and must not be read as one. Warnings and labels make this visible —
+          they do not remove the leakage.</li>
+      </ul>
+      <p class="muted small">Evidence: Model performance → “Stage 1 vs the lab-value model”, and Data &amp; method → “Evaluation and limitations”.</p>
+    </div>
+    <div class="card needs-result" hidden><div class="empty">Enter the patient information first — the lab-value model uses the same six inputs plus two lab values.
+      <button class="btn primary small" data-go="patient">Go to patient information</button></div></div>
+    <div class="grid two has-result">
+      <form id="labForm" class="card" novalidate>
+        <h2 id="h-stage2"><span class="badge s2">Stage 2</span> Lab-value model <span class="tag">exploratory</span></h2>
+        <p class="muted small">Uses the six patient inputs plus two laboratory values. The dataset only contains 18 distinct values of each;
+          others are accepted but flagged as unseen.</p>
+        <div class="fields">
+          <label>HbA1c (%)<input name="HbA1c_level" type="number" step="any" min="3.5" max="9" value="6.1" required></label>
+          <label>Blood glucose (mg/dL)<input name="blood_glucose_level" type="number" step="1" min="80" max="300" value="145" required></label>
+        </div>
+        <div id="labError" class="error" role="alert" hidden></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="labBtn">Run exploratory lab-value model</button>
+        </div>
+      </form>
+      <div class="card results">
+        <h2>Compared with Stage 1</h2>
+        <div class="empty" id="s2Empty">Enter lab values and run the exploratory model to compare it with the Stage 1 estimate.</div>
+        <div class="gauges" id="gauges" hidden>
+          <div class="gauge-card" id="g1"></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="gauge-card" id="g2"></div>
+        </div>
+        <p class="delta" id="deltaText"></p>
+        <p class="note small" id="stage2Note" hidden><b>Exploratory model.</b> The lab inputs largely determine this dataset’s label (target leakage),
+          so this is not a validated clinical refinement; Stage 1 is the primary estimate.</p>
+        <ul class="warn-list" id="labWarn" hidden></ul>
+      </div>
+    </div>
+    <div class="card" id="s2ShapCard" hidden>
+      <h2>How the lab-value model used each input</h2>
+      <p class="muted small">Exact Shapley values from the reference average (<span id="baseVal2"></span>).</p>
+      <div id="shapBars2" class="shap"></div>
+      <div class="legend-row"><span class="sw up"></span>raises risk <span class="sw down"></span>lowers risk</div>
+      <p class="note small" id="shapNote2">The HbA1c and glucose bars show how this model uses the lab values, which in this dataset mostly
+        encode the label itself (target leakage). They are not evidence of a clinical effect.</p>
+    </div>
+    <div class="step-nav">
+      <button class="btn ghost" data-go="stage1"><span aria-hidden="true">←</span> Back to Stage 1</button>
+      <button class="btn primary" data-go="whatif">Continue to What-if <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <!-- ============ 4. WHAT-IF ============ -->
+  <section id="step-whatif" class="step-panel" aria-labelledby="h-whatif" hidden>
+    <div class="card needs-result" hidden><div class="empty">Enter the patient information first — scenarios start from those inputs.
+      <button class="btn primary small" data-go="patient">Go to patient information</button></div></div>
+    <div class="grid two has-result">
       <div class="card">
         <div class="card-head">
-          <h2>What-if simulator</h2>
-          <div class="seg" id="wiStage" role="group" aria-label="What-if stage">
-            <button data-stage="1">Stage 1</button><button data-stage="2" class="on">Stage 2</button>
+          <h2 id="h-whatif">What-if simulator</h2>
+          <div class="seg" id="wiStage" role="group" aria-label="Model used for the scenario">
+            <button data-stage="1" class="on">Stage 1 (primary)</button><button data-stage="2">Lab-value model (exploratory)</button>
           </div>
         </div>
-        <p class="muted small">Starts from the inputs on the <b>Assess</b> tab. Change a value and the model is re-run on the server.
-          Model scenarios, not medical guarantees: changing one input holds the others fixed.</p>
+        <p class="note small"><b>Model simulations, not medical guarantees.</b> Changing an input shows how the model’s output responds while
+          every other input stays fixed. It does not predict what would happen to a real person.</p>
         <div class="sliders">
           <!-- Ranges match the form/API limits and step="any" lets a slider hold the assessed value exactly;
                a range input otherwise clamps/snaps it (e.g. BMI 55 -> 50, age 52.5 -> 53). -->
@@ -135,12 +300,17 @@
             </select></label>
           <label class="check"><input type="checkbox" id="wi_htn"> Hypertension</label>
         </div>
+        <p class="muted small" id="wiLabHint">Lab sliders are used only by the exploratory lab-value model (run it in step 3 to enable it).</p>
         <button class="btn ghost small" id="wiReset">Reset to assessed inputs</button>
       </div>
       <div class="stack">
         <div class="card">
           <h2>Scenario result</h2>
           <div class="compare" id="wiCompare"><div class="empty">Run an assessment first.</div></div>
+          <ul class="warn-list" id="wiWarn" hidden></ul>
+          <h3 class="sub">What drives the scenario estimate</h3>
+          <p class="muted small">Exact SHAP values for the scenario record (reference average <span id="wiBase"></span>). Hover a bar to see the change from the original record.</p>
+          <div id="wiShap" class="shap"></div>
         </div>
         <div class="card">
           <div class="card-head">
@@ -152,29 +322,54 @@
           </div>
           <p class="muted small">Predicted probability as one input varies across its range, others held at the scenario values.</p>
           <div class="chart-box"><canvas id="sweepChart" aria-label="Sensitivity curve"></canvas></div>
+          <p class="note small" id="sweepNote" hidden></p>
         </div>
       </div>
     </div>
+    <div class="step-nav">
+      <button class="btn ghost" data-go="stage2"><span aria-hidden="true">←</span> Back to lab-value model</button>
+      <button class="btn primary" data-go="performance">Continue to Model performance <span aria-hidden="true">→</span></button>
+    </div>
   </section>
 
-  <!-- ============ MODELS ============ -->
-  <section id="tab-models" class="tab-panel" hidden>
-    <div class="kpis" id="kpis"></div>
+  <!-- ============ 5. MODEL PERFORMANCE ============ -->
+  <section id="step-performance" class="step-panel" aria-labelledby="h-perf" hidden>
     <div class="card">
+      <h2 id="h-perf">How good is the primary model? <span class="tag primary">Stage 1</span></h2>
+      <p class="muted small" id="perfIntro">Loading evaluation results…</p>
+      <div class="tiles" id="s1Tiles"></div>
+    </div>
+    <div class="card">
+      <h2>Stage 1 vs the lab-value model</h2>
+      <div id="compareSimple"><p class="muted small">Loading…</p></div>
+    </div>
+
+    <details class="card more" id="dUnc">
+      <summary>Uncertainty — 95% confidence intervals and observed rates by risk band</summary>
+      <div id="uncBody"><p class="muted small">Loading…</p></div>
+    </details>
+    <details class="card more" id="dLeak">
+      <summary>Leakage-controlled comparison — full table</summary>
+      <p class="muted small" id="leakNote"></p>
+      <div class="table-wrap"><table id="leakTable"></table></div>
+    </details>
+    <details class="card more">
+      <summary>All models — detailed held-out metrics</summary>
       <div class="card-head">
-        <h2>Held-out test metrics</h2>
+        <span></span>
         <div class="seg" id="thrMode" role="group" aria-label="Decision threshold">
           <button data-mode="test_at_cv_threshold" class="on">CV-tuned threshold</button><button data-mode="test_at_0.5">Threshold 0.5</button>
         </div>
       </div>
       <p class="muted small" id="tableNote"></p>
       <div class="table-wrap"><table id="metricsTable"></table></div>
-    </div>
-    <div class="card">
+    </details>
+    <details class="card more" id="dCurves">
+      <summary>ROC, precision–recall and calibration curves</summary>
       <div class="card-head">
-        <h2>Curves on the held-out test set</h2>
+        <span class="muted small">Held-out test set, all five model families.</span>
         <div class="seg" id="curveStage" role="group" aria-label="Stage">
-          <button data-stage="1" class="on">Stage 1</button><button data-stage="2">Stage 2</button>
+          <button data-stage="1" class="on">Stage 1</button><button data-stage="2">Stage 2 (exploratory)</button>
         </div>
       </div>
       <div class="grid three">
@@ -182,44 +377,84 @@
         <figure><figcaption>Precision–Recall</figcaption><div class="chart-box"><canvas id="prChart"></canvas></div></figure>
         <figure><figcaption>Calibration (reliability)</figcaption><div class="chart-box"><canvas id="calChart"></canvas></div></figure>
       </div>
-    </div>
-    <div class="grid two">
-      <div class="card">
-        <h2>Stage 1 vs Stage 2 — same test records</h2>
-        <div id="stageCompare"></div>
+    </details>
+    <details class="card more">
+      <summary>Statistical Stage 1 vs Stage 2 comparison (all records)</summary>
+      <div id="stageCompare"></div>
+    </details>
+    <details class="card more">
+      <summary>Global feature importance (SHAP)</summary>
+      <div class="seg" id="impStage" role="group" aria-label="Stage">
+        <button data-stage="1" class="on">Stage 1</button><button data-stage="2">Stage 2 (exploratory)</button>
       </div>
-      <div class="card">
-        <h2>Global feature importance</h2>
-        <div class="seg" id="impStage" role="group" aria-label="Stage">
-          <button data-stage="1" class="on">Stage 1</button><button data-stage="2">Stage 2</button>
-        </div>
-        <p class="muted small">Mean |SHAP| on 200 held-out records (selected model).</p>
-        <div id="globalImp" class="shap"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Confusion matrices (CV-tuned threshold)</h2>
+      <p class="muted small">Mean |SHAP| on 200 held-out records (selected model).</p>
+      <div id="globalImp" class="shap"></div>
+      <p class="note small" id="impNote2" hidden>Stage 2’s dominant HbA1c / glucose importance reflects lab values that occur with only
+        one label in this dataset, not a validated clinical gradient.</p>
+    </details>
+    <details class="card more">
+      <summary>Confusion matrices (CV-tuned threshold)</summary>
       <div class="cms" id="cms"></div>
+    </details>
+    <div class="step-nav">
+      <button class="btn ghost" data-go="whatif"><span aria-hidden="true">←</span> Back to What-if</button>
+      <button class="btn primary" data-go="data">Continue to Data &amp; method <span aria-hidden="true">→</span></button>
     </div>
   </section>
 
-  <!-- ============ DATA ============ -->
-  <section id="tab-data" class="tab-panel" hidden>
+  <!-- ============ 6. DATA & METHOD ============ -->
+  <section id="step-data" class="step-panel" aria-labelledby="h-data" hidden>
+    <h2 class="sr-only" id="h-data">Data and method</h2>
     <div class="grid two">
-      <div class="card"><h2>Dataset audit</h2><div id="audit"></div></div>
-      <div class="card"><h2>Leakage &amp; integrity safeguards</h2><div id="leakage"></div></div>
+      <div class="card"><h2><span class="num-badge">1</span> Dataset and source</h2><div id="dmDataset"><p class="muted small">Loading…</p></div></div>
+      <div class="card"><h2><span class="num-badge">2</span> Data preparation</h2><div id="dmPrep"><p class="muted small">Loading…</p></div></div>
+      <div class="card"><h2><span class="num-badge">3</span> Prediction methodology</h2><div id="dmMethod"><p class="muted small">Loading…</p></div></div>
+      <div class="card"><h2><span class="num-badge">4</span> Evaluation and limitations</h2><div id="dmEval"><p class="muted small">Loading…</p></div></div>
     </div>
-    <div class="card"><h2>Feature-engineering experiment</h2><div id="feExp"></div></div>
-    <div class="card">
-      <h2>EDA figures (training split)</h2>
+    <details class="card more">
+      <summary>Full dataset audit</summary>
+      <div id="audit"></div>
+    </details>
+    <details class="card more">
+      <summary>Leakage and integrity details</summary>
+      <div id="leakage"></div>
+    </details>
+    <details class="card more">
+      <summary>Feature-engineering experiment</summary>
+      <div id="feExp"></div>
+    </details>
+    <details class="card more" id="dFigs">
+      <summary>EDA and report figures (training split)</summary>
+      <div class="card-head">
+        <h3 class="sub">Explore the training data (hover for values)</h3>
+        <select id="edaView" aria-label="EDA chart">
+          <optgroup label="Diabetes rate by group">
+            <option value="rate:gender">Gender</option><option value="rate:smoking_history">Smoking history</option>
+            <option value="rate:hypertension">Hypertension</option><option value="rate:heart_disease">Heart disease</option>
+            <option value="rate:age_band">Age band</option><option value="rate:bmi_band">BMI band</option>
+            <option value="rate:HbA1c_level">HbA1c value</option><option value="rate:blood_glucose_level">Glucose value</option>
+          </optgroup>
+          <optgroup label="Distribution by label">
+            <option value="dist:age">Age</option><option value="dist:bmi">BMI</option>
+            <option value="dist:HbA1c_level">HbA1c</option><option value="dist:blood_glucose_level">Glucose</option>
+          </optgroup>
+        </select>
+      </div>
+      <p class="muted small" id="edaNote"></p>
+      <div class="chart-box"><canvas id="edaChart" aria-label="Interactive EDA chart"></canvas></div>
       <div class="figs" id="figs"></div>
+    </details>
+    <div class="step-nav">
+      <button class="btn ghost" data-go="performance"><span aria-hidden="true">←</span> Back to Model performance</button>
+      <button class="btn primary" data-go="patient">Return to patient information</button>
     </div>
   </section>
 </main>
 
 <footer>
-  DiaSense v<span id="ver"></span> · FastAPI + scikit-learn · <a href="/docs">API docs</a> · Educational use only
+  DiaSense v<span id="ver"></span> · FastAPI + scikit-learn · <a href="/docs">API docs</a> · Educational use only · No clinical validation
 </footer>
+</div>
 <script src="/static/app.js"></script>
 </body>
 </html>

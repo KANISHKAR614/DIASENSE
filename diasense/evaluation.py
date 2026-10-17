@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.stats import chi2
+from scipy.stats import chi2, t as t_dist
 from sklearn.calibration import calibration_curve
 from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
                              confusion_matrix, f1_score, precision_recall_curve,
@@ -18,6 +18,16 @@ def expected_calibration_error(y, p, bins: int = 10) -> float:
         if m.any():
             ece += m.mean() * abs(y[m].mean() - p[m].mean())
     return float(ece)
+
+
+def wilson_interval(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """95% Wilson score interval for a proportion k/n (well behaved near 0 and 1, unlike the normal approximation)."""
+    if n == 0:
+        return (float("nan"), float("nan"))
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return (float(max(0.0, centre - half)), float(min(1.0, centre + half)))
 
 
 def best_f1_threshold(y, p) -> float:
@@ -84,3 +94,38 @@ def paired_bootstrap(y, pa, pb, n: int = 1000, seed: int = 42) -> dict:
         d_pr.append(average_precision_score(y[k], pb[k]) - average_precision_score(y[k], pa[k]))
     ci = lambda d: [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))]
     return {"resamples": len(d_roc), "roc_auc_diff_ci95": ci(d_roc), "pr_auc_diff_ci95": ci(d_pr)}
+
+
+def corrected_paired_ttest(diffs, n_train: int, n_test: int) -> dict:
+    """Nadeau & Bengio (2003) corrected resampled t-test for per-fold score differences.
+
+    CV folds share training data, so the plain paired t-test underestimates the variance; the correction
+    inflates it by (1/k + n_test/n_train). With k = 5 folds the test has little power: a non-significant
+    result means "no evidence of a difference", not "no difference".
+    """
+    d = np.asarray(diffs, dtype=float)
+    k = len(d)
+    var = d.var(ddof=1) * (1 / k + n_test / n_train)
+    t = float(d.mean() / np.sqrt(var)) if var > 0 else float("nan")
+    return {"mean_diff": float(d.mean()), "sd_diff": float(d.std(ddof=1)), "t": t,
+            "p_value": float(2 * t_dist.sf(abs(t), k - 1)) if var > 0 else float("nan"),
+            "folds_improved": int((d > 0).sum()), "folds": k}
+
+
+def bootstrap_metric_ci(y, p, threshold: float, n: int = 1000, seed: int = 42) -> dict:
+    """Percentile 95% CIs for every test metric, resampling test records with replacement."""
+    rng = np.random.default_rng(seed)
+    y, p = np.asarray(y), np.asarray(p)
+    keys = ("accuracy", "precision", "recall", "specificity", "f1", "roc_auc", "pr_auc", "brier")
+    draws = {k: [] for k in keys}
+    for _ in range(n):
+        i = rng.integers(0, len(y), len(y))
+        if y[i].min() == y[i].max():
+            continue
+        m = metrics(y[i], p[i], threshold)
+        for k in keys:
+            draws[k].append(m[k])
+    point = metrics(y, p, threshold)
+    return {"resamples": len(draws["f1"]),
+            **{k: {"estimate": float(point[k]), "ci95": [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]}
+               for k, v in draws.items()}}

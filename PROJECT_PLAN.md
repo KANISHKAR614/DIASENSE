@@ -20,7 +20,7 @@ DiaSense addresses a fundamental limitation in conventional diabetes machine lea
 
 **The DiaSense Solution:** A progressive two-stage risk assessment framework:
 - **Stage 1 (Non-Invasive Community Screening):** Uses demographic, anthropometric, and lifestyle features (Age, Gender, BMI, Hypertension, Heart Disease, Smoking History) to compute an initial risk probability.
-- **Stage 2 (Clinical Diagnostic Refinement):** Incorporates clinical glycemic laboratory measurements ($\text{HbA1c}$ level and random/fasting blood glucose level) on the **exact same held-out patient records** to refine risk estimation.
+- **Stage 2 (Lab-value model, exploratory — originally planned as "Clinical Diagnostic Refinement"; see §10 for why it is exploratory):** Incorporates clinical glycemic laboratory measurements ($\text{HbA1c}$ level and random/fasting blood glucose level) on the **exact same held-out patient records** to refine risk estimation.
 - **Explainability & Actionability:** Generates local SHAP feature attributions, calibration curves (Brier score), uncertainty intervals, and a dynamic "What-If" sensitivity engine allowing individuals to simulate risk changes from targeted lifestyle interventions.
 
 > [!IMPORTANT]
@@ -287,6 +287,6 @@ The plan above was implemented. Where the build differs from the proposal:
 | ANN in PyTorch | scikit-learn `MLPClassifier` | No extra heavy dependency. Fits the 5-family comparison |
 | Gradient Boosting (LightGBM) | scikit-learn `HistGradientBoostingClassifier` | Fast, no extra dependency |
 | SHAP TreeExplainer | Exact interventional Shapley values over the raw inputs (2ⁿ coalitions), verified against `shap.ExactExplainer` | Works for every model family and explains the user-facing inputs directly |
-| Uncertainty intervals, ensemble integration | Not implemented | Out of time budget. Flagged as Partial in the rubric matrix |
+| Uncertainty intervals, ensemble integration | Test-metric bootstrap CIs and per-risk-band observed rates (`scripts/evaluate_uncertainty.py`, 2026-10-17); tree ensembles (RF, gradient boosting). No per-patient interval, no stacking/voting ensemble | Both missing pieces would need new training. Flagged as Partial in the rubric matrix |
 
-New finding not anticipated in §3.3: the dataset labels follow a threshold rule (every record with HbA1c > 6.6 or glucose > 200 is diabetic). See `reports/results.md` → Leakage audit.
+New finding not anticipated in §3.3: each HbA1c / glucose value occurs either with both labels or with only one. HbA1c ≥ 6.8 / glucose ≥ 220 appear only on diabetic records; HbA1c ≤ 5.0 / glucose 80, 85, 90, 100, 158 only on non-diabetic records. Within each class the lab values are independent of the Stage 1 inputs. Stage 2 is therefore exploratory and Stage 1 is the primary result; no Stage 2 model can improve on Stage 1 for records in the shared range with this dataset. See `reports/leakage_evaluation.md` (generated from the saved models by `scripts/evaluate_leakage.py`).

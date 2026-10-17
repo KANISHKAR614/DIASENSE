@@ -34,10 +34,11 @@ from sklearn.tree import DecisionTreeClassifier
 
 from diasense import config as C
 from diasense import data as D
-from diasense import eda
+from diasense import eda, leakage_report
 from diasense.evaluation import best_f1_threshold, curves, mcnemar, metrics, paired_bootstrap
 from diasense.explain import shapley_values
 from diasense.features import build_pipeline
+from diasense.plots import shap_summary_figure
 
 T0 = time.time()
 
@@ -85,6 +86,7 @@ def main():
 
     # 2. EDA (training split only) ------------------------------------------
     report["eda"] = eda.run(X_tr.assign(**{C.TARGET: y_tr}))
+    (C.REPORTS / "eda_charts.json").write_text(json.dumps(eda.chart_data(X_tr.assign(**{C.TARGET: y_tr})), indent=1))
     log("EDA figures written")
 
     cv5 = StratifiedKFold(C.CV_FOLDS, shuffle=True, random_state=C.SEED)
@@ -177,6 +179,8 @@ def main():
         "mcnemar": mcnemar(y_np, pred1, pred2),
         "paired_bootstrap": paired_bootstrap(y_np, test_probs[k1], test_probs[k2]),
         "reclassification_stage1_rows_stage2_cols": reclass.to_numpy().tolist(),
+        # Weak reference only: many non-diabetic records sit exactly on these ADA values. The leakage-controlled
+        # comparison (data-derived rule, shared-range records) is in reports/leakage_evaluation.md.
         "clinical_rule_baseline_HbA1c_ge_6.5_or_glucose_ge_200": r4(
             {k: v for k, v in metrics(y_np, rule.astype(float), 0.5).items()
              if k not in ("roc_auc", "pr_auc", "brier", "ece")}),
@@ -204,20 +208,8 @@ def main():
             "permutation_importance_pr_auc": dict(zip(feats, perm.importances_mean.round(5).tolist())),
             "shap_sample_size": int(len(rows)), "background_size": int(len(bg)),
         }
-        fig, ax = plt.subplots(figsize=(6, 0.45 * len(feats) + 1))
-        order = np.argsort(np.abs(sv).mean(0))
-        for pos, j in enumerate(order):
-            vals = rows[feats[j]]
-            num = pd.to_numeric(vals, errors="coerce")
-            col = num.rank(pct=True).fillna(0.5) if num.notna().all() else pd.Series(0.5, index=vals.index)
-            ax.scatter(sv[:, j], np.full(len(sv), pos) + rng.normal(0, 0.08, len(sv)), c=col, cmap="coolwarm", s=8)
-        ax.set_yticks(range(len(feats)), [feats[j] for j in order])
-        ax.axvline(0, c="k", lw=0.6)
-        ax.set_xlabel("Shapley contribution to P(diabetes)")
-        ax.set_title(f"Stage {stage} SHAP summary — {results[key]['model']}")
-        fig.tight_layout()
-        fig.savefig(C.FIGURES / f"shap_summary_stage{stage}.png", dpi=150)
-        plt.close(fig)
+        shap_summary_figure(sv, rows, feats, f"Stage {stage} SHAP summary — {results[key]['model']}",
+                            C.FIGURES / f"shap_summary_stage{stage}.png")
     report["explainability"] = expl
 
     # Cross-check our exact Shapley values against the shap library on a few records.
@@ -294,6 +286,11 @@ def main():
             "test_metrics": {k: v for k, v in results[key]["test_at_cv_threshold"].items()},
         }
     (C.ARTIFACTS / "deployment.json").write_text(json.dumps(deploy, indent=2))
+
+    # 11. Leakage-controlled evaluation of the selected models (same code as scripts/evaluate_leakage.py)
+    leakage_report.write(leakage_report.build_report(raw, {s: fitted[k] for s, k in selected.items()}, deploy,
+                                                     report["dataset"]["sha256"]))
+    log("leakage-controlled evaluation written")
     report["runtime_seconds"] = round(time.time() - T0, 1)
     (C.REPORTS / "metrics.json").write_text(json.dumps(report, indent=2, default=float))
     write_markdown(report)

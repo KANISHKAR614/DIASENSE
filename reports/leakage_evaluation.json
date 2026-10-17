@@ -1,0 +1,787 @@
+{
+  "generated_at": "2026-10-17 11:59:44",
+  "dataset_sha256": "f233fc470e904201f35310d061cb46ca0a6bc7ca5c3e428b769fb4f87f69929b",
+  "models": {
+    "1": "stage1|Gradient Boosting",
+    "2": "stage2|Gradient Boosting"
+  },
+  "value_sets_full_data": {
+    "HbA1c_level": {
+      "diabetic_only": [
+        6.8,
+        7.0,
+        7.5,
+        8.2,
+        8.8,
+        9.0
+      ],
+      "non_diabetic_only": [
+        3.5,
+        4.0,
+        4.5,
+        4.8,
+        5.0
+      ],
+      "shared": [
+        5.7,
+        5.8,
+        6.0,
+        6.1,
+        6.2,
+        6.5,
+        6.6
+      ]
+    },
+    "blood_glucose_level": {
+      "diabetic_only": [
+        220,
+        240,
+        260,
+        280,
+        300
+      ],
+      "non_diabetic_only": [
+        80,
+        85,
+        90,
+        100,
+        158
+      ],
+      "shared": [
+        126,
+        130,
+        140,
+        145,
+        155,
+        159,
+        160,
+        200
+      ]
+    }
+  },
+  "value_sets_train_split": {
+    "HbA1c_level": {
+      "diabetic_only": [
+        6.8,
+        7.0,
+        7.5,
+        8.2,
+        8.8,
+        9.0
+      ],
+      "non_diabetic_only": [
+        3.5,
+        4.0,
+        4.5,
+        4.8,
+        5.0
+      ],
+      "shared": [
+        5.7,
+        5.8,
+        6.0,
+        6.1,
+        6.2,
+        6.5,
+        6.6
+      ]
+    },
+    "blood_glucose_level": {
+      "diabetic_only": [
+        220,
+        240,
+        260,
+        280,
+        300
+      ],
+      "non_diabetic_only": [
+        80,
+        85,
+        90,
+        100,
+        158
+      ],
+      "shared": [
+        126,
+        130,
+        140,
+        145,
+        155,
+        159,
+        160,
+        200
+      ]
+    }
+  },
+  "train_sets_equal_full_data_sets": true,
+  "config_constants_match_data": {
+    "HbA1c_level": {
+      "observed": true,
+      "single_label": true
+    },
+    "blood_glucose_level": {
+      "observed": true,
+      "single_label": true
+    }
+  },
+  "counts": {
+    "raw": {
+      "records": 100000,
+      "positives": 8500,
+      "diabetic_only": {
+        "records": 5687,
+        "positives": 5687
+      },
+      "non_diabetic_only": {
+        "records": 58536,
+        "positives": 0
+      },
+      "shared": {
+        "records": 35777,
+        "positives": 2813
+      },
+      "conflict": {
+        "records": 0,
+        "positives": 0
+      }
+    },
+    "deduplicated": {
+      "records": 96146,
+      "positives": 8482,
+      "diabetic_only": {
+        "records": 5671,
+        "positives": 5671
+      },
+      "non_diabetic_only": {
+        "records": 56087,
+        "positives": 0
+      },
+      "shared": {
+        "records": 34388,
+        "positives": 2811
+      },
+      "conflict": {
+        "records": 0,
+        "positives": 0
+      }
+    },
+    "train": {
+      "records": 76916,
+      "positives": 6786,
+      "diabetic_only": {
+        "records": 4521,
+        "positives": 4521
+      },
+      "non_diabetic_only": {
+        "records": 45037,
+        "positives": 0
+      },
+      "shared": {
+        "records": 27358,
+        "positives": 2265
+      },
+      "conflict": {
+        "records": 0,
+        "positives": 0
+      }
+    },
+    "test": {
+      "records": 19230,
+      "positives": 1696,
+      "diabetic_only": {
+        "records": 1150,
+        "positives": 1150
+      },
+      "non_diabetic_only": {
+        "records": 11050,
+        "positives": 0
+      },
+      "shared": {
+        "records": 7030,
+        "positives": 546
+      },
+      "conflict": {
+        "records": 0,
+        "positives": 0
+      }
+    }
+  },
+  "shared_range_positive_rate_by_value_raw": {
+    "HbA1c_level": {
+      "5.7": 0.0855,
+      "5.8": 0.0764,
+      "6.0": 0.0798,
+      "6.1": 0.0801,
+      "6.2": 0.078,
+      "6.5": 0.071,
+      "6.6": 0.0794
+    },
+    "blood_glucose_level": {
+      "126": 0.0768,
+      "130": 0.0807,
+      "140": 0.0745,
+      "145": 0.0838,
+      "155": 0.072,
+      "159": 0.0805,
+      "160": 0.0849,
+      "200": 0.0756
+    }
+  },
+  "conditional_independence_raw": {
+    "tests": [
+      {
+        "class": 0,
+        "lab": "HbA1c_level",
+        "feature": "age",
+        "p_value": 0.4711
+      },
+      {
+        "class": 0,
+        "lab": "HbA1c_level",
+        "feature": "gender",
+        "p_value": 0.4653
+      },
+      {
+        "class": 0,
+        "lab": "HbA1c_level",
+        "feature": "bmi",
+        "p_value": 0.3437
+      },
+      {
+        "class": 0,
+        "lab": "HbA1c_level",
+        "feature": "hypertension",
+        "p_value": 0.0552
+      },
+      {
+        "class": 0,
+        "lab": "HbA1c_level",
+        "feature": "heart_disease",
+        "p_value": 0.0238
+      },
+      {
+        "class": 0,
+        "lab": "HbA1c_level",
+        "feature": "smoking_history",
+        "p_value": 0.1201
+      },
+      {
+        "class": 0,
+        "lab": "blood_glucose_level",
+        "feature": "age",
+        "p_value": 0.8948
+      },
+      {
+        "class": 0,
+        "lab": "blood_glucose_level",
+        "feature": "gender",
+        "p_value": 0.3515
+      },
+      {
+        "class": 0,
+        "lab": "blood_glucose_level",
+        "feature": "bmi",
+        "p_value": 0.129
+      },
+      {
+        "class": 0,
+        "lab": "blood_glucose_level",
+        "feature": "hypertension",
+        "p_value": 0.6495
+      },
+      {
+        "class": 0,
+        "lab": "blood_glucose_level",
+        "feature": "heart_disease",
+        "p_value": 0.1104
+      },
+      {
+        "class": 0,
+        "lab": "blood_glucose_level",
+        "feature": "smoking_history",
+        "p_value": 0.3439
+      },
+      {
+        "class": 0,
+        "lab": "HbA1c_level",
+        "feature": "blood_glucose_level",
+        "p_value": 0.4926
+      },
+      {
+        "class": 1,
+        "lab": "HbA1c_level",
+        "feature": "age",
+        "p_value": 0.414
+      },
+      {
+        "class": 1,
+        "lab": "HbA1c_level",
+        "feature": "gender",
+        "p_value": 0.278
+      },
+      {
+        "class": 1,
+        "lab": "HbA1c_level",
+        "feature": "bmi",
+        "p_value": 0.1454
+      },
+      {
+        "class": 1,
+        "lab": "HbA1c_level",
+        "feature": "hypertension",
+        "p_value": 0.5076
+      },
+      {
+        "class": 1,
+        "lab": "HbA1c_level",
+        "feature": "heart_disease",
+        "p_value": 0.987
+      },
+      {
+        "class": 1,
+        "lab": "HbA1c_level",
+        "feature": "smoking_history",
+        "p_value": 0.9957
+      },
+      {
+        "class": 1,
+        "lab": "blood_glucose_level",
+        "feature": "age",
+        "p_value": 0.454
+      },
+      {
+        "class": 1,
+        "lab": "blood_glucose_level",
+        "feature": "gender",
+        "p_value": 0.0136
+      },
+      {
+        "class": 1,
+        "lab": "blood_glucose_level",
+        "feature": "bmi",
+        "p_value": 0.3488
+      },
+      {
+        "class": 1,
+        "lab": "blood_glucose_level",
+        "feature": "hypertension",
+        "p_value": 0.8884
+      },
+      {
+        "class": 1,
+        "lab": "blood_glucose_level",
+        "feature": "heart_disease",
+        "p_value": 0.4976
+      },
+      {
+        "class": 1,
+        "lab": "blood_glucose_level",
+        "feature": "smoking_history",
+        "p_value": 0.3476
+      },
+      {
+        "class": 1,
+        "lab": "HbA1c_level",
+        "feature": "blood_glucose_level",
+        "p_value": 0.3218
+      }
+    ],
+    "n_tests": 26,
+    "bonferroni_alpha": 0.00192,
+    "significant_after_bonferroni": 0,
+    "significant_at_0.05_uncorrected": 2
+  },
+  "shared_value_likelihood_ratios_train": {
+    "HbA1c_level": {
+      "5.7": 0.987,
+      "5.8": 0.9353,
+      "6.0": 0.9124,
+      "6.1": 0.9326,
+      "6.2": 0.9512,
+      "6.5": 0.851,
+      "6.6": 0.9595
+    },
+    "blood_glucose_level": {
+      "126": 0.9944,
+      "130": 1.0815,
+      "140": 0.9438,
+      "145": 1.002,
+      "155": 0.9094,
+      "159": 0.9982,
+      "160": 1.0794,
+      "200": 1.0377
+    }
+  },
+  "test_evaluation": {
+    "all_test": {
+      "Stage 1 model (primary)": {
+        "threshold": 0.1839,
+        "accuracy": 0.8379,
+        "precision": 0.2864,
+        "recall": 0.5619,
+        "specificity": 0.8646,
+        "f1": 0.3795,
+        "roc_auc": 0.828,
+        "pr_auc": 0.3197,
+        "brier": 0.0689,
+        "ece": 0.0027,
+        "confusion_matrix": {
+          "tn": 15160,
+          "fp": 2374,
+          "fn": 743,
+          "tp": 953
+        },
+        "records": 19230,
+        "positives": 1696
+      },
+      "Stage 2 model (exploratory)": {
+        "threshold": 0.4216,
+        "accuracy": 0.9713,
+        "precision": 0.9598,
+        "recall": 0.704,
+        "specificity": 0.9971,
+        "f1": 0.8122,
+        "roc_auc": 0.9775,
+        "pr_auc": 0.8831,
+        "brier": 0.0234,
+        "ece": 0.0024,
+        "confusion_matrix": {
+          "tn": 17484,
+          "fp": 50,
+          "fn": 502,
+          "tp": 1194
+        },
+        "records": 19230,
+        "positives": 1696
+      },
+      "Data-derived rule (diabetic-only lab value present)": {
+        "threshold": 0.5,
+        "accuracy": 0.9716,
+        "precision": 1.0,
+        "recall": 0.6781,
+        "specificity": 1.0,
+        "f1": 0.8082,
+        "roc_auc": 0.839,
+        "pr_auc": 0.7065,
+        "brier": 0.0284,
+        "ece": 0.0284,
+        "confusion_matrix": {
+          "tn": 17534,
+          "fp": 0,
+          "fn": 546,
+          "tp": 1150
+        },
+        "records": 19230,
+        "positives": 1696
+      },
+      "Rule + Stage 1 hybrid": {
+        "threshold": 0.1839,
+        "accuracy": 0.9401,
+        "precision": 0.6168,
+        "recall": 0.8467,
+        "specificity": 0.9491,
+        "f1": 0.7137,
+        "roc_auc": 0.9785,
+        "pr_auc": 0.8859,
+        "brier": 0.0232,
+        "ece": 0.0035,
+        "confusion_matrix": {
+          "tn": 16642,
+          "fp": 892,
+          "fn": 260,
+          "tp": 1436
+        },
+        "records": 19230,
+        "positives": 1696
+      },
+      "ADA cut-off rule (HbA1c >= 6.5 or glucose >= 200)": {
+        "threshold": 0.5,
+        "accuracy": 0.7688,
+        "precision": 0.2469,
+        "recall": 0.7907,
+        "specificity": 0.7667,
+        "f1": 0.3763,
+        "roc_auc": 0.7787,
+        "pr_auc": 0.2137,
+        "brier": 0.2312,
+        "ece": 0.2312,
+        "confusion_matrix": {
+          "tn": 13443,
+          "fp": 4091,
+          "fn": 355,
+          "tp": 1341
+        },
+        "records": 19230,
+        "positives": 1696
+      }
+    },
+    "shared_range": {
+      "Stage 1 model (primary)": {
+        "threshold": 0.1839,
+        "accuracy": 0.8361,
+        "precision": 0.2428,
+        "recall": 0.5238,
+        "specificity": 0.8624,
+        "f1": 0.3318,
+        "roc_auc": 0.8196,
+        "pr_auc": 0.2812,
+        "brier": 0.0634,
+        "ece": 0.0096,
+        "confusion_matrix": {
+          "tn": 5592,
+          "fp": 892,
+          "fn": 260,
+          "tp": 286
+        },
+        "records": 7030,
+        "positives": 546
+      },
+      "Stage 2 model (exploratory)": {
+        "threshold": 0.4216,
+        "accuracy": 0.9215,
+        "precision": 0.4681,
+        "recall": 0.0806,
+        "specificity": 0.9923,
+        "f1": 0.1375,
+        "roc_auc": 0.8136,
+        "pr_auc": 0.2676,
+        "brier": 0.0639,
+        "ece": 0.0077,
+        "confusion_matrix": {
+          "tn": 6434,
+          "fp": 50,
+          "fn": 502,
+          "tp": 44
+        },
+        "records": 7030,
+        "positives": 546
+      },
+      "Stage 1 x lab likelihood ratios (Bayes update)": {
+        "threshold": 0.1839,
+        "accuracy": 0.8479,
+        "precision": 0.2507,
+        "recall": 0.4817,
+        "specificity": 0.8788,
+        "f1": 0.3298,
+        "roc_auc": 0.819,
+        "pr_auc": 0.2792,
+        "brier": 0.0633,
+        "ece": 0.0056,
+        "confusion_matrix": {
+          "tn": 5698,
+          "fp": 786,
+          "fn": 283,
+          "tp": 263
+        },
+        "records": 7030,
+        "positives": 546
+      }
+    },
+    "single_label_regions": {
+      "diabetic_only": {
+        "records": 1150,
+        "positives": 1150,
+        "stage1_flagged": 667,
+        "stage2_flagged": 1150,
+        "stage1_accuracy": 0.58,
+        "stage2_accuracy": 1.0
+      },
+      "non_diabetic_only": {
+        "records": 11050,
+        "positives": 0,
+        "stage1_flagged": 1482,
+        "stage2_flagged": 0,
+        "stage1_accuracy": 0.8659,
+        "stage2_accuracy": 1.0
+      }
+    },
+    "shared_range_bootstrap_stage2_minus_stage1": {
+      "resamples": 1000,
+      "roc_auc_diff_ci95": [
+        -0.00930061693691353,
+        -0.002464471047468575
+      ],
+      "pr_auc_diff_ci95": [
+        -0.02660058795142622,
+        -0.0015272942562044474
+      ]
+    },
+    "rule_reconstructs_labels": {
+      "diabetic_only_records_all_diabetic": true,
+      "non_diabetic_only_records_all_non_diabetic": true,
+      "exceptions": 0
+    },
+    "thresholds": {
+      "stage1": 0.18386326559762606,
+      "stage2": 0.42156249008557123,
+      "hybrid": 0.18386326559762606,
+      "rules": 0.5
+    }
+  },
+  "stage1_robustness_test": {
+    "stage1_inputs_also_in_train": {
+      "records": 5557,
+      "positives": 335,
+      "roc_auc": 0.8026,
+      "pr_auc": 0.1886
+    },
+    "stage1_inputs_not_in_train": {
+      "records": 13673,
+      "positives": 1361,
+      "roc_auc": 0.8302,
+      "pr_auc": 0.3454
+    },
+    "bmi_27.32_imputed": {
+      "records": 4314,
+      "positives": 299,
+      "roc_auc": 0.7891,
+      "pr_auc": 0.1986
+    },
+    "bmi_recorded": {
+      "records": 14916,
+      "positives": 1397,
+      "roc_auc": 0.8349,
+      "pr_auc": 0.3405
+    }
+  },
+  "imputed_bmi_raw": {
+    "value": 27.32,
+    "records": 25495,
+    "share": 0.255,
+    "positive_rate_imputed": 0.0601,
+    "positive_rate_recorded": 0.0935
+  },
+  "stage2_probe": {
+    "patient": {
+      "age": 52,
+      "gender": "Female",
+      "bmi": 31.5,
+      "hypertension": 0,
+      "heart_disease": 0,
+      "smoking_history": "never",
+      "HbA1c_level": 6.1,
+      "blood_glucose_level": 145
+    },
+    "responses": {
+      "HbA1c_level": [
+        {
+          "value": 5.0,
+          "in_training_data": true,
+          "stage2_probability": 0.0
+        },
+        {
+          "value": 5.3,
+          "in_training_data": false,
+          "stage2_probability": 0.0
+        },
+        {
+          "value": 5.6,
+          "in_training_data": false,
+          "stage2_probability": 0.0864
+        },
+        {
+          "value": 5.7,
+          "in_training_data": true,
+          "stage2_probability": 0.0864
+        },
+        {
+          "value": 6.0,
+          "in_training_data": true,
+          "stage2_probability": 0.0895
+        },
+        {
+          "value": 6.3,
+          "in_training_data": false,
+          "stage2_probability": 0.0895
+        },
+        {
+          "value": 6.5,
+          "in_training_data": true,
+          "stage2_probability": 0.0895
+        },
+        {
+          "value": 6.6,
+          "in_training_data": true,
+          "stage2_probability": 0.0895
+        },
+        {
+          "value": 6.7,
+          "in_training_data": false,
+          "stage2_probability": 0.9997
+        },
+        {
+          "value": 6.8,
+          "in_training_data": true,
+          "stage2_probability": 0.9997
+        }
+      ],
+      "blood_glucose_level": [
+        {
+          "value": 100,
+          "in_training_data": true,
+          "stage2_probability": 0.0
+        },
+        {
+          "value": 126,
+          "in_training_data": true,
+          "stage2_probability": 0.0973
+        },
+        {
+          "value": 145,
+          "in_training_data": true,
+          "stage2_probability": 0.0895
+        },
+        {
+          "value": 150,
+          "in_training_data": false,
+          "stage2_probability": 0.0809
+        },
+        {
+          "value": 155,
+          "in_training_data": true,
+          "stage2_probability": 0.0809
+        },
+        {
+          "value": 157,
+          "in_training_data": false,
+          "stage2_probability": 0.0108
+        },
+        {
+          "value": 158,
+          "in_training_data": true,
+          "stage2_probability": 0.0108
+        },
+        {
+          "value": 159,
+          "in_training_data": true,
+          "stage2_probability": 0.0872
+        },
+        {
+          "value": 160,
+          "in_training_data": true,
+          "stage2_probability": 0.0911
+        },
+        {
+          "value": 180,
+          "in_training_data": false,
+          "stage2_probability": 0.0911
+        },
+        {
+          "value": 200,
+          "in_training_data": true,
+          "stage2_probability": 0.0911
+        },
+        {
+          "value": 210,
+          "in_training_data": false,
+          "stage2_probability": 0.0911
+        },
+        {
+          "value": 220,
+          "in_training_data": true,
+          "stage2_probability": 0.9996
+        }
+      ]
+    }
+  }
+}

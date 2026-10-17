@@ -3,7 +3,7 @@
 **Lead Architect:** Gemini 3.8 Flash  
 **Implementation Agent:** Claude Code (CLI)  
 **Target Milestone:** Review III (22 October 2026)  
-**Last Updated:** 2026-10-16 (implementation complete; see section 3)
+**Last Updated:** 2026-10-17 (rubric 1–11 improvements; see section 4)
 
 ---
 
@@ -13,7 +13,7 @@
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
 | **1** | Problem Definition & Objectives | 5 | Review I | 🟡 Documented | Team / Gemini | Problem framing & 2-stage scope outlined in `PROJECT_PLAN.md` & PPT. |
 | **2** | Literature Survey & Research Gap | 8 | Review I | 🟡 Documented | Team | Research gap (progressive assessment + XAI) defined in slide deck & plan. |
-| **3** | Dataset & Data Understanding | 8 | Review I | 🟢 Implemented | Claude / Gemini | Real CSV audited (SHA-256 recorded); `reports/metrics.json → dataset.audit`, label-rule leakage finding. |
+| **3** | Dataset & Data Understanding | 8 | Review I | 🟢 Implemented | Claude / Gemini | Real CSV audited (SHA-256 recorded); `reports/metrics.json → dataset.audit`; two-sided label-leakage analysis in `reports/leakage_evaluation.md`. |
 | **4** | Data Preprocessing | 5 | Review I | 🟢 Implemented | Claude Code | Pipeline with leakage prevention, imputers, scalers, encoders. |
 | **5** | Exploratory Data Analysis | 7 | Review I | 🟢 Implemented | Claude Code | Automated plots, distribution checks, correlation matrix in `reports/figures/eda_*.png` (script, not notebook). |
 | **6** | Feature Engineering & Selection | 7 | Review I | 🟢 Implemented | Claude Code | BMI categories, Age-BMI interactions, experimental validation. |
@@ -72,11 +72,24 @@
 | Neural Network (MLP) | 2 | 0.9695 | 0.9512 | 0.6899 | 0.9966 | 0.7997 | 0.9727 | 0.8687 | 0.0251 |
 
 Selected for deployment (by CV PR-AUC): Stage 1 = Gradient Boosting, Stage 2 = Gradient Boosting.
-**Caveat:** labels follow a threshold rule on HbA1c/glucose (all 5,687 records with HbA1c > 6.6 or glucose > 200 are positive). Stage 2 scores are inflated by this rule.
+**Stage 1 rows are the primary result. Stage 2 rows are exploratory**, because the lab values leak the label:
+- HbA1c ≥ 6.8 / glucose ≥ 220 occur only on diabetic records (5,687 raw, 1,150 test records);
+- HbA1c ≤ 5.0 / glucose 80, 85, 90, 100, 158 occur only on non-diabetic records (58,536 raw, 11,050 test records).
+
+On the 7,030 shared-range test records, Stage 2 is no better than Stage 1 (ROC-AUC 0.8136 vs 0.8196), and a data-derived rule nearly matches Stage 2 overall (F1 0.8082 vs 0.8122). See `reports/leakage_evaluation.md`.
 
 ---
 
 ## 4. Current Blocker / Next Action Item
+- **2026-10-17 (rubric 1–11 pass, no retraining, nothing committed):**
+  - Added `docs/problem_definition.md` and `docs/literature_survey.md` (16 references, each verified online).
+  - EDA figures corrected and redrawn.
+  - New `scripts/evaluate_uncertainty.py`: the saved models reproduce `metrics.json` exactly; it adds bootstrap CIs and per-band observed rates.
+  - New `scripts/feature_experiment.py`: per-fold corrected t-test and a Stage 1 ablation. It corrects the earlier "within fold variation" claim for LR.
+  - New API endpoints and UI sections for both reports.
+  - Demo sign-in now enters the app with any valid email and non-empty password (nothing verified, sent or stored).
+  - Fixed: NaN/Infinity in requests caused HTTP 500 (now 422).
+  - Tests: 75 passed with Chromium; 56 passed and 19 browser tests skipped without it.
 - **Done (2026-10-16):** T0.1–T5.2 and T6.1 implemented and executed; 29/29 automated tests passing; UI verified in headless Chromium (desktop + 390 px mobile, no console errors).
 - **Re-verification (2026-10-16, session 2):** artifacts reproduce the reported held-out metrics from the official CSV (max diff < 1e-4); live API probabilities on 30 real test records equal direct model output exactly; SHAP additivity error ≤ 4.4e-16. Fixed a bug where `deployment.json` stored a 4-decimal-rounded threshold (changed one Stage 2 TP and the McNemar counts by one record); pipeline re-run, regression test added.
 - **Deployment:** Docker + `render.yaml` ready. The only blocker is a hosting-platform login (Render / Hugging Face), which only the account owner can provide.

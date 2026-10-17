@@ -42,6 +42,9 @@ def audit(df: pd.DataFrame) -> dict:
     neg = df[df[C.TARGET] == 0]
     hba_rule = df["HbA1c_level"] > neg["HbA1c_level"].max()
     glu_rule = df["blood_glucose_level"] > neg["blood_glucose_level"].max()
+    # Lab values seen only on non-diabetic records (the other side of the leakage).
+    neg_only = {f: sorted(set(neg[f]) - set(pos[f])) for f in ("HbA1c_level", "blood_glucose_level")}
+    low_rule = df["HbA1c_level"].isin(neg_only["HbA1c_level"]) | df["blood_glucose_level"].isin(neg_only["blood_glucose_level"])
     return {
         "rows": int(len(df)),
         "columns": list(df.columns),
@@ -60,10 +63,15 @@ def audit(df: pd.DataFrame) -> dict:
             "records_above_either_threshold": int((hba_rule | glu_rule).sum()),
             "positives_explained_by_threshold_rule": int((hba_rule | glu_rule)[df[C.TARGET] == 1].sum()),
             "total_positives": int(len(pos)),
+            "non_diabetic_only_values": neg_only,
+            "records_with_non_diabetic_only_value": int(low_rule.sum()),
+            "positives_with_non_diabetic_only_value": int(low_rule[df[C.TARGET] == 1].sum()),
             "note": (
-                "Every record whose HbA1c or glucose exceeds the maximum seen among non-diabetic "
-                "records is labelled diabetic. Stage 2 therefore has access to a near-deterministic "
-                "label rule; Stage 1 is kept strictly free of laboratory features."
+                "Lab values occur either with both labels or with only one: values above the non-diabetic maximum "
+                "only on diabetic records, and the values in non_diabetic_only_values only on non-diabetic records. "
+                "(That records above the non-diabetic maximum are diabetic is true by construction; the evidence is "
+                "how many records fall in the single-label regions on both sides.) Stage 2 is therefore exploratory; "
+                "Stage 1 never sees laboratory features. See reports/leakage_evaluation.md."
             ),
         },
     }
