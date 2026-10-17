@@ -9,7 +9,7 @@ const LABELS = {
   age: "Age", gender: "Gender", bmi: "BMI", hypertension: "Hypertension", heart_disease: "Heart disease",
   smoking_history: "Smoking", HbA1c_level: "HbA1c", blood_glucose_level: "Glucose",
 };
-const state = { inputs: null, result: null, explainStage: 1, wiStage: 2, metrics: null, charts: {} };
+const state = { inputs: null, result: null, explainStage: 1, wiStage: 2, wiTouched: new Set(), metrics: null, charts: {} };
 
 async function api(path, body) {
   const res = await fetch(path, body ? {
@@ -207,7 +207,10 @@ function renderExplanation() {
 seg("explainStage", d => { state.explainStage = +d.stage; renderExplanation(); });
 
 /* ---------------- what-if ---------------- */
+// [slider, label, decimals a user move is rounded to]. Only sliders the user has moved count as scenario
+// changes, so an assessed value is never replaced by the slider's rounding of it.
 const WI = { bmi: ["#wi_bmi", "#o_bmi", 1], age: ["#wi_age", "#o_age", 0], HbA1c_level: ["#wi_hba", "#o_hba", 1], blood_glucose_level: ["#wi_glu", "#o_glu", 0] };
+const shown = v => String(+(+v).toFixed(2));
 
 function initWhatIf() {
   if (!state.inputs) return;
@@ -222,9 +225,10 @@ function initWhatIf() {
 
 function resetWhatIf() {
   const i = state.inputs;
-  for (const [k, [sel, out, d]] of Object.entries(WI)) {
+  state.wiTouched.clear();
+  for (const [k, [sel, out]] of Object.entries(WI)) {
     const v = i[k] ?? (k === "HbA1c_level" ? 5.5 : 140);
-    $(sel).value = v; $(out).textContent = (+v).toFixed(d);
+    $(sel).value = v; $(out).textContent = shown(v);
   }
   $("#wi_smoke").value = i.smoking_history;
   $("#wi_htn").checked = !!i.hypertension;
@@ -239,7 +243,11 @@ seg("wiStage", d => {
 
 let wiTimer;
 for (const [k, [sel, out, d]] of Object.entries(WI)) {
-  $(sel).addEventListener("input", () => { $(out).textContent = (+$(sel).value).toFixed(d); clearTimeout(wiTimer); wiTimer = setTimeout(runWhatIf, 180); });
+  $(sel).addEventListener("input", () => {
+    const el = $(sel), v = Math.min(+el.max, Math.max(+el.min, +(+el.value).toFixed(d)));
+    el.value = v; $(out).textContent = shown(v); state.wiTouched.add(k);
+    clearTimeout(wiTimer); wiTimer = setTimeout(runWhatIf, 180);
+  });
 }
 $("#wi_smoke").addEventListener("change", runWhatIf);
 $("#wi_htn").addEventListener("change", runWhatIf);
@@ -247,11 +255,10 @@ $("#sweepFeature").addEventListener("change", runSweep);
 
 function scenarioChanges() {
   const i = state.inputs, ch = {}, stage = state.wiStage;
-  const cand = {
-    bmi: +$("#wi_bmi").value, age: +$("#wi_age").value, smoking_history: $("#wi_smoke").value,
-    hypertension: $("#wi_htn").checked ? 1 : 0,
-  };
-  if (stage === 2) { cand.HbA1c_level = +$("#wi_hba").value; cand.blood_glucose_level = +$("#wi_glu").value; }
+  const cand = { smoking_history: $("#wi_smoke").value, hypertension: $("#wi_htn").checked ? 1 : 0 };
+  for (const k of stage === 2 ? Object.keys(WI) : ["bmi", "age"]) {
+    if (state.wiTouched.has(k)) cand[k] = +$(WI[k][0]).value;
+  }
   for (const [k, v] of Object.entries(cand)) if (i[k] !== v) ch[k] = v;
   return ch;
 }

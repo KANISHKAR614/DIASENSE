@@ -122,10 +122,12 @@
         <p class="muted small">Starts from the inputs on the <b>Assess</b> tab. Change a value and the model is re-run on the server.
           Model scenarios, not medical guarantees: changing one input holds the others fixed.</p>
         <div class="sliders">
-          <label>BMI <output id="o_bmi"></output><input type="range" id="wi_bmi" min="15" max="50" step="0.5"></label>
-          <label>Age <output id="o_age"></output><input type="range" id="wi_age" min="1" max="80" step="1"></label>
-          <label class="lab">HbA1c (%) <output id="o_hba"></output><input type="range" id="wi_hba" min="3.5" max="9" step="0.1"></label>
-          <label class="lab">Glucose (mg/dL) <output id="o_glu"></output><input type="range" id="wi_glu" min="80" max="300" step="5"></label>
+          <!-- Ranges match the form/API limits and step="any" lets a slider hold the assessed value exactly;
+               a range input otherwise clamps/snaps it (e.g. BMI 55 -> 50, age 52.5 -> 53). -->
+          <label>BMI <output id="o_bmi"></output><input type="range" id="wi_bmi" min="10" max="96" step="any"></label>
+          <label>Age <output id="o_age"></output><input type="range" id="wi_age" min="0.08" max="80" step="any"></label>
+          <label class="lab">HbA1c (%) <output id="o_hba"></output><input type="range" id="wi_hba" min="3.5" max="9" step="any"></label>
+          <label class="lab">Glucose (mg/dL) <output id="o_glu"></output><input type="range" id="wi_glu" min="80" max="300" step="any"></label>
           <label>Smoking
             <select id="wi_smoke">
               <option value="never">Never</option><option value="former">Former</option><option value="current">Current</option>

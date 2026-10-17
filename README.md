@@ -29,7 +29,7 @@ Verified file SHA-256: `f233fc470e904201f35310d061cb46ca0a6bc7ca5c3e428b769fb4f8
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt          # Python 3.14 (matches the committed model artifacts)
 python scripts/train.py                       # ~5 min on 12 cores; regenerates artifacts/ and reports/
-pytest                                        # 28 tests
+pytest                                        # 34 tests (5 What-if browser tests skip if no runnable Chromium)
 uvicorn diasense.api:app --reload --port 8000 # open http://localhost:8000
 ```
 
